@@ -7,7 +7,7 @@
     <meta name="description" content="3D guidance telemetry viewer and WebAssembly tracking bench.">
     <title>FLIGHT LAB</title>
     <link rel="icon" href="data:,">
-    <script type="module" crossorigin src="./assets/replay-DfC7dagh.js"></script>
+    <script type="module" crossorigin src="./assets/replay-CHgqdyyd.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/replay-C18rRIwp.css">
   </head>
   <body>
@@ -108,6 +108,14 @@
             <button type="button" data-law="ogl_singer_fov" aria-pressed="true" title="OGL-FOV: 지연 보상 OGL + Singer 스위치백 감쇠 + KKT FOV 장벽">OGL-FOV</button>
           </div>
           <div class="param-desc">PP=직접 추격 · PNG=비례항법 · APN=가속도 보강 · OGL-FOV=지연보상+Singer+화각장벽</div>
+          <div id="physics-mode-group" class="seg-group" role="group" aria-label="물리 모델">
+            <button type="button" data-physics="3dof" aria-pressed="true" title="3-DoF 질점 모델 (속도 벡터 = 광축)">3-DoF</button>
+            <button type="button" data-physics="6dof" aria-pressed="false" title="6-DoF 자세·추력 동역학 (틸트 카메라 광축 u_cam 분리)">6-DoF</button>
+          </div>
+          <label class="parameter"><span>카메라 틸트 (6-DoF)</span><output id="cam-tilt-value">25°</output>
+            <input id="cam-tilt" type="range" min="0" max="45" step="1" value="25">
+            <span class="param-desc">기체 전방(-Z) 대비 FPV 카메라 상향 장착 각도</span>
+          </label>
           <label class="parameter"><span>항법 상수 (N)</span><output id="nav-n-value">4.2</output>
             <input id="nav-n" type="range" min="2.0" max="6.0" step="0.1" value="4.2">
             <span class="param-desc">유도 민감도 (Navigation Constant · 높을수록 급선회)</span>
