@@ -146,6 +146,34 @@
   </aside>
 
   <main class="home-main">
+    <section class="home-card" style="padding:0; overflow:hidden; margin-bottom:1.1rem; border-color:rgba(0,216,255,0.28);">
+      <div style="position:relative; width:100%; aspect-ratio:16/9; background:#050b14;">
+        <video src="/demos/arsenal-bird.mp4" autoplay loop muted playsinline preload="auto"
+          style="width:100%; height:100%; object-fit:cover; display:block;"></video>
+        <div style="position:absolute; inset:auto 0 0 0; padding:0.75rem 1rem; background:linear-gradient(transparent, rgba(5,11,20,0.88)); display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <div style="color:#edf5ff; font-size:0.9rem;">
+            <strong style="color:#00d8ff;">SkyCarrier (Unreal Engine 5.8)</strong> · 24-Drone Swarm Drop
+          </div>
+          <a href="#interactive-intercept" style="color:#ffe030; font-size:0.82rem; font-weight:700; text-decoration:none; border:1px solid #ffe030; padding:0.2rem 0.6rem; border-radius:4px;">↓ Interactive Demo</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="interactive-intercept" class="home-card" style="padding:0.75rem; margin-bottom:1.2rem; border-color:rgba(50,255,100,0.32);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.55rem; flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0; font-size:1.15rem; font-weight:800; color:#e8f5ff;">Interactive 3D Interception Sandbox</h2>
+          <p style="margin:0.15rem 0 0; font-size:0.82rem; opacity:0.82;">XIAO ESP32-S3 + Grove Vision AI V2 (OV5647 160° / 35 m) · Three.js + C++ <code>core.wasm</code></p>
+        </div>
+        <a href="/demos/guidance/" target="_blank" rel="noopener" style="font-size:0.82rem; color:#00d8ff; text-decoration:none; border:1px solid rgba(0,216,255,0.55); padding:0.28rem 0.65rem; border-radius:4px;">Open fullscreen ↗</a>
+      </div>
+      <div style="position:relative; width:100%; aspect-ratio:16/9; min-height:480px; border-radius:8px; overflow:hidden; border:1px solid rgba(148,163,184,0.28); background:#080c14;">
+        <iframe src="/demos/guidance/" title="Interactive 3D Drone Interception Sandbox"
+          loading="lazy" allow="fullscreen"
+          style="width:100%; height:100%; border:0; display:block;"></iframe>
+      </div>
+    </section>
+
     <section class="home-profile">
       <div class="home-avatar">
         {{ with $author.image }}
