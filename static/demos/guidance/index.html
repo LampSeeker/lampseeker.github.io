@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080C14">
+    <meta name="description" content="Tactical radar playback and a WebAssembly sensor tracking bench.">
+    <title>Flight Lab · Intercept Exercise</title>
+    <link rel="icon" href="data:,">
+    <script type="module" crossorigin src="./assets/replay-DdSA7VXP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/replay-MA3TL1e0.css">
+  </head>
+  <body>
+    <main>
+      <section id="viewport" class="viewport" aria-label="3D radar exercise">
+        <canvas id="instruments" aria-hidden="true"></canvas>
+        <div class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="hud telemetry-strip" hidden>
+          <strong id="seeker" role="status">SEEKER: SEARCH</strong>
+          <div class="reading">RANGE<output id="hud-range"></output></div>
+          <div class="reading">CLOSING VEL<output id="hud-velocity"></output></div>
+          <div class="reading">OFF-BORESIGHT<output id="hud-angle"></output></div>
+        </div>
+        <div id="observer-tag" class="hud callout-card card-interceptor" hidden></div>
+        <div id="target-tag" class="hud callout-card card-target" hidden></div>
+        <div id="warning" class="hud" hidden>OUT OF FOV (160° LIMIT)</div>
+        <div id="splash" class="hud" role="status" hidden>SPLASH <span>/ INTERCEPT CONFIRMED</span></div>
+        <div id="sensor-guide" class="hud" hidden></div>
+      </section>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 38 34" aria-hidden="true"><path fill="currentColor" d="M19 1 37 32 19 22 1 32Z"/><path fill="#080c14" d="M19 10 23 23 19 20 15 23Z"/></svg>
+          <h1 id="page-title">FLIGHT LAB</h1><span>SIM</span>
+        </div>
+        <div class="drawer-buttons">
+          <button id="params-toggle" aria-controls="exercise-tuning" aria-expanded="true" aria-label="TUNING">
+            <span>⚙ TUNING</span>
+          </button>
+          <button id="bench-toggle" aria-controls="exercise-telemetry" aria-expanded="false" aria-label="BENCHMARKS">
+            <span>📊 BENCH</span>
+          </button>
+        </div>
+      </header>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <div class="hud camera-info" hidden><span id="camera-label">TACTICAL CHASE</span><span id="view-help">DRAG TO ORBIT / SCROLL TO ZOOM</span></div>
+      <aside id="exercise-tuning" class="drawer sandbox-drawer" aria-label="Interactive tuning console">
+        <div class="panel-title"><h2>⚙ INTERACTIVE SANDBOX</h2><button class="close" aria-label="Close parameters">&times;</button></div>
+        <button id="random-sim" type="button" class="btn-random btn-launch-wide" title="Launch new random engagement">🚀 LAUNCH NEW ENGAGEMENT</button>
+        <div class="sandbox-actions">
+          <button id="relaunch-sim" type="button" class="btn-relaunch" title="Re-launch same scenario (R)">↻ RE-LAUNCH (R)</button>
+        </div>
+        <div class="panel-title"><h2>GUIDANCE LAW</h2><span class="tag">LIVE</span></div>
+        <div id="guidance-law-group" class="seg-group" role="group" aria-label="Guidance algorithm">
+          <button type="button" data-law="pp" aria-pressed="false">Pure Pursuit</button>
+          <button type="button" data-law="png" aria-pressed="false">PNG</button>
+          <button type="button" data-law="apn" aria-pressed="true">APN</button>
+        </div>
+        <label class="parameter"><span>NAV CONSTANT (N)</span><output for="nav-n" id="nav-n-value">4.2</output>
+          <input id="nav-n" type="range" min="2.0" max="6.0" step="0.1" value="4.2">
+        </label>
+        <div class="panel-title"><h2>HARDWARE &amp; TARGET</h2><button id="reset-timing" type="button">RESET</button></div>
+        <label class="parameter"><span>CAMERA FOV (OV5647)</span><output for="fov-deg" id="fov-deg-value">160°</output>
+          <input id="fov-deg" type="range" min="60" max="160" step="1" value="160">
+        </label>
+        <label class="parameter"><span>MAX VISION RANGE</span><output for="vision-range" id="vision-range-value">35 m</output>
+          <input id="vision-range" type="range" min="15" max="60" step="1" value="35">
+        </label>
+        <label class="parameter"><span>EDGE AI LATENCY</span><output for="latency" id="latency-value">33 ms</output>
+          <input id="latency" type="range" min="0" max="120" step="1" value="33">
+        </label>
+        <label class="parameter"><span>TARGET EVASION</span><output for="evasion-g" id="evasion-g-value">3.2 G</output>
+          <input id="evasion-g" type="range" min="1.0" max="4.0" step="0.1" value="3.2">
+        </label>
+        <label class="parameter"><span>TARGET SPEED</span><output for="target-speed" id="target-speed-value">35 m/s</output>
+          <input id="target-speed" type="range" min="20" max="50" step="1" value="35">
+        </label>
+        <label class="parameter"><span>EDGE TICK</span><output for="fps" id="fps-value"></output>
+          <input id="fps" type="range" min="1" max="120" step="any" value="30">
+        </label>
+        <p class="hint" id="timing-source"></p>
+        <p class="hint">Keys: <b>Space</b> Pause/Resume · <b>R</b> Re-launch</p>
+        <div id="radar-overlays" role="group" aria-label="Radar overlays">
+          <button id="paths" aria-pressed="true">TRAILS</button>
+          <button id="vector" aria-pressed="true">LOS + CUE</button>
+          <button id="cone" aria-pressed="true">FOV</button>
+        </div>
+        <div class="experiment-title">
+          <h2>SENSOR TUNING</h2>
+          <button id="reset-params" type="button">RESET</button>
+        </div>
+        <label class="parameter" title="Detections below this confidence are dropped before tracking.">
+          <span>CONFIDENCE FLOOR</span><output for="confidence" id="confidence-value">0.35</output>
+          <input id="confidence" type="range" min="0.35" max="0.95" step="0.01" value="0.35" disabled>
+        </label>
+        <label class="parameter" title="Higher values give visual bearing observations more weight in the InEKF.">
+          <span>OBSERVATION WEIGHT</span><output for="weight" id="weight-value">1.0×</output>
+          <input id="weight" type="range" min="0.2" max="4" step="0.1" value="1" disabled>
+        </label>
+        <label class="parameter" title="Duration of the second sensor dropout, starting at 16.3 seconds.">
+          <span>OCCLUSION</span><output for="occlusion" id="occlusion-value">2.30 s</output>
+          <input id="occlusion" type="range" min="0" max="5" step="0.05" value="2.30" disabled>
+        </label>
+
+        <p class="hint">These controls rerun the independent C++ sensor bench.</p>
+        <button id="open">LOAD REPLAY ↗</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+      </aside>
+      <aside id="exercise-telemetry" class="drawer" aria-label="Edge benchmarks" inert>
+        <div class="panel-title"><h2>EDGE BENCHMARKS</h2><button class="close" aria-label="Close benchmarks">&times;</button></div>
+        <div class="panel-title"><h2>VISION DELAY</h2><span class="tag">SIM</span></div>
+        <dl class="metrics">
+          <div><dt>SAMPLE AGE</dt><dd id="sample-age">—</dd></div>
+          <div><dt>DETECTION OFFSET</dt><dd id="offset">—</dd></div>
+        </dl>
+        <p class="hint">The orange cage follows ground truth. The tracking box holds the latest available camera sample.</p>
+          <div class="panel-title"><h2>ENGAGEMENT</h2><span class="tag">SIM</span></div>
+          <div id="engagement-status" class="engagement-status" role="status">APPROACH</div>
+          <div class="primary-data">
+            <span>CURRENT RANGE</span>
+            <output id="range">—</output>
+          </div>
+          <dl class="metrics">
+            <div><dt>CLOSING VELOCITY</dt><dd id="closing">—</dd></div>
+            <div><dt>LOS RATE</dt><dd id="los-rate">—</dd></div>
+            <div><dt>MISS DISTANCE</dt><dd id="closest">—</dd></div>
+            <div><dt>INTERCEPT TIME</dt><dd id="capture-time">—</dd></div>
+          </dl>
+
+          <section class="sensor-panel" aria-label="C++ sensor bench">
+            <div class="panel-title"><h2>SENSOR BENCH</h2><span id="tracking" class="tracking">TRACKING</span></div>
+            <dl class="metrics">
+              <div><dt>POSITION ERROR</dt><dd id="error-value">—</dd></div>
+              <div><dt>TRACK ID</dt><dd id="track-id">—</dd></div>
+              <div><dt>DETECTIONS / TRACKS</dt><dd id="counts">—</dd></div>
+              <div><dt>CRC / LENGTH ERR.</dt><dd id="errors">—</dd></div>
+            </dl>
+            <div class="summary">
+              <div><span>TRACK COVERAGE</span><output id="coverage">—</output></div>
+              <div><span>MEAN ERROR</span><output id="mean-error">—</output></div>
+            </div>
+            <div class="mini-title"><span>X / Z TRACK</span><span class="legend-truth">TRUTH</span><span class="legend-estimate">C++ ESTIMATE</span></div>
+            <canvas id="estimate-plot" role="img" aria-label="Recent reference and estimated positions in the tracking benchmark"></canvas>
+            <div class="mini-title"><span>POSITION ERROR / TIME</span><span id="chart-max"></span></div>
+            <canvas id="chart" role="img" aria-label="Position error over time"></canvas>
+          </section>
+
+        <div id="exercise-subtitle"><span id="source">C++ sensor bench</span> · <span id="sample-rate">20 Hz</span></div>
+        <p class="hint">The bench uses a separate clock. Gaps show missing estimates. Purple timeline spans mark missing detections.</p>
+      </aside>
+        <aside id="draw-panel" class="telemetry" aria-label="3D path editor" hidden>
+          <div class="panel-title"><h2>3D PATH EDITOR</h2><span class="tag">LOCAL FRAME</span></div>
+          <p class="editor-help">Set an altitude, then click or tap the grid to add a waypoint. Drag to orbit and scroll to zoom.</p>
+          <label class="parameter"><span>NEW POINT ALTITUDE</span><output id="altitude-readout" for="altitude">15 m</output>
+            <input id="altitude" type="range" min="0" max="70" step="1" value="15">
+          </label>
+          <label class="parameter"><span>PREVIEW SPEED</span><output id="pace-readout" for="pace">25 m/s</output>
+            <input id="pace" type="range" min="5" max="80" step="1" value="25">
+          </label>
+          <dl class="metrics">
+            <div><dt>PATH LENGTH</dt><dd id="path-length">0.0 m</dd></div>
+            <div><dt>WAYPOINTS</dt><dd id="point-count">0</dd></div>
+          </dl>
+          <div class="editor-actions">
+            <button id="preview-route" class="outline" type="button" disabled>PLAY PATH</button>
+            <button id="undo-point" class="outline" type="button" disabled>UNDO</button>
+            <button id="clear-path" class="outline" type="button" disabled>CLEAR</button>
+          </div>
+          <div class="waypoints">
+            <div class="waypoint-header"><span>#</span><span>X (m)</span><span>Y (m)</span><span>Z (m)</span></div>
+            <ol id="waypoint-list" aria-label="Waypoints"></ol>
+          </div>
+          <details class="coordinate-entry">
+            <summary>Add by coordinates</summary>
+            <form id="coordinate-form">
+              <label>X <input id="coordinate-x" type="number" step="1" min="-170" max="170" value="0" required></label>
+              <label>Z <input id="coordinate-z" type="number" step="1" min="-170" max="170" value="0" required></label>
+              <button class="outline" type="submit">ADD</button>
+            </form>
+          </details>
+        </aside>
+
+      <div class="dock">
+        <div class="dock-top">
+          <div id="camera-modes" class="views" role="group" aria-label="Camera mode">
+            <button data-view="exterior" aria-pressed="true">CHASE</button>
+            <button data-view="orbit" aria-pressed="false">ORBIT</button>
+            <button data-view="sensor" aria-pressed="false">SENSOR</button>
+          </div>
+          <section id="exercise-timeline" class="timeline" aria-label="Replay timeline">
+          <div class="transport" role="group" aria-label="Playback">
+            <button id="back" type="button" aria-label="Previous frame" title="Previous frame">◂</button>
+            <button id="play" type="button" aria-label="Play" title="Play">▶</button>
+            <button id="next" type="button" aria-label="Next frame" title="Next frame">▸</button>
+          </div>
+          <div class="timecode"><output id="time">00:00.0</output><span>/</span><span id="duration">00:24.0</span></div>
+        <div class="timeline-rail">
+          <div class="rail-track" id="events" aria-hidden="true"></div>
+          <input id="scrub" type="range" min="0" max="24" step="0.01" value="0" aria-label="Replay position">
+        </div>
+            <label class="speed"><span class="visually-hidden">Playback speed</span><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+
+            <button id="jump-contact" title="Jump to intercept event">VIEW EVENT</button>
+            <button id="new-engagement" type="button" class="btn-random" title="Generate new random engagement">🎲 NEW RANDOM ENGAGEMENT</button>
+          </section>
+          <button id="draw-mode" aria-pressed="false">DRAW PATH</button>
+        </div>
+        <footer class="hud">
+          <span class="hardware">HW: <b>XIAO + GROVE VISION AI V2</b></span>
+          <span>CAM: <b>OV5647 (160° FOV)</b></span>
+          <span>LATENCY: <b id="timing">33ms (30 FPS)</b> <em id="timing-kind">SIM</em></span>
+          <span id="viewport-frame">FRAME 000</span>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>
