@@ -7,8 +7,8 @@
     <meta name="description" content="Tactical radar playback and a WebAssembly sensor tracking bench.">
     <title>Flight Lab · Intercept Exercise</title>
     <link rel="icon" href="data:,">
-    <script type="module" crossorigin src="./assets/replay-DdSA7VXP.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/replay-MA3TL1e0.css">
+    <script type="module" crossorigin src="./assets/replay-BFdX2-CI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/replay-DRzxY2Kn.css">
   </head>
   <body>
     <main>
@@ -28,26 +28,18 @@
         <div id="sensor-guide" class="hud" hidden></div>
       </section>
       <header>
-        <div class="brand">
-          <svg viewBox="0 0 38 34" aria-hidden="true"><path fill="currentColor" d="M19 1 37 32 19 22 1 32Z"/><path fill="#080c14" d="M19 10 23 23 19 20 15 23Z"/></svg>
-          <h1 id="page-title">FLIGHT LAB</h1><span>SIM</span>
-        </div>
+        <div id="page-title" class="brand-minimal">TEST_Guidance</div>
         <div class="drawer-buttons">
-          <button id="params-toggle" aria-controls="exercise-tuning" aria-expanded="true" aria-label="TUNING">
-            <span>⚙ TUNING</span>
-          </button>
-          <button id="bench-toggle" aria-controls="exercise-telemetry" aria-expanded="false" aria-label="BENCHMARKS">
-            <span>📊 BENCH</span>
-          </button>
+          <button id="params-toggle" aria-controls="exercise-tuning" aria-expanded="false" aria-label="Controls">Controls</button>
         </div>
       </header>
       <p id="notice" class="notice" role="status" hidden></p>
       <div class="hud camera-info" hidden><span id="camera-label">TACTICAL CHASE</span><span id="view-help">DRAG TO ORBIT / SCROLL TO ZOOM</span></div>
-      <aside id="exercise-tuning" class="drawer sandbox-drawer" aria-label="Interactive tuning console">
-        <div class="panel-title"><h2>⚙ INTERACTIVE SANDBOX</h2><button class="close" aria-label="Close parameters">&times;</button></div>
-        <button id="random-sim" type="button" class="btn-random btn-launch-wide" title="Launch new random engagement">🚀 LAUNCH NEW ENGAGEMENT</button>
+      <aside id="exercise-tuning" class="drawer sandbox-drawer" aria-label="Controls" inert>
+        <div class="panel-title"><h2>Controls</h2><button class="close" aria-label="Close controls">&times;</button></div>
         <div class="sandbox-actions">
-          <button id="relaunch-sim" type="button" class="btn-relaunch" title="Re-launch same scenario (R)">↻ RE-LAUNCH (R)</button>
+          <button id="relaunch-sim" type="button" class="btn-relaunch" title="Re-launch same scenario (R)">Re-launch (R)</button>
+          <button id="bench-toggle" type="button" aria-controls="exercise-telemetry" aria-expanded="false">Benchmarks</button>
         </div>
         <div class="panel-title"><h2>GUIDANCE LAW</h2><span class="tag">LIVE</span></div>
         <div id="guidance-law-group" class="seg-group" role="group" aria-label="Guidance algorithm">
@@ -181,30 +173,29 @@
 
       <div class="dock">
         <div class="dock-top">
-          <div id="camera-modes" class="views" role="group" aria-label="Camera mode">
-            <button data-view="exterior" aria-pressed="true">CHASE</button>
-            <button data-view="orbit" aria-pressed="false">ORBIT</button>
-            <button data-view="sensor" aria-pressed="false">SENSOR</button>
-          </div>
-          <section id="exercise-timeline" class="timeline" aria-label="Replay timeline">
           <div class="transport" role="group" aria-label="Playback">
-            <button id="back" type="button" aria-label="Previous frame" title="Previous frame">◂</button>
+            <button id="back" type="button" aria-label="Previous frame" title="Previous frame" hidden>◂</button>
             <button id="play" type="button" aria-label="Play" title="Play">▶</button>
-            <button id="next" type="button" aria-label="Next frame" title="Next frame">▸</button>
+            <button id="next" type="button" aria-label="Next frame" title="Next frame" hidden>▸</button>
           </div>
-          <div class="timecode"><output id="time">00:00.0</output><span>/</span><span id="duration">00:24.0</span></div>
-        <div class="timeline-rail">
-          <div class="rail-track" id="events" aria-hidden="true"></div>
-          <input id="scrub" type="range" min="0" max="24" step="0.01" value="0" aria-label="Replay position">
-        </div>
-            <label class="speed"><span class="visually-hidden">Playback speed</span><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
-
-            <button id="jump-contact" title="Jump to intercept event">VIEW EVENT</button>
-            <button id="new-engagement" type="button" class="btn-random" title="Generate new random engagement">🎲 NEW RANDOM ENGAGEMENT</button>
+          <button id="new-engagement" type="button" class="btn-flat" title="Reset / New run">Reset</button>
+          <section id="exercise-timeline" class="timeline" aria-label="Replay timeline">
+            <div class="timeline-rail">
+              <div class="rail-track" id="events" aria-hidden="true"></div>
+              <input id="scrub" type="range" min="0" max="24" step="0.01" value="0" aria-label="Replay position">
+            </div>
+            <div class="timecode"><output id="time">00:00.0</output><span>/</span><span id="duration">00:24.0</span></div>
+            <label class="speed" hidden><span class="visually-hidden">Playback speed</span><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+            <button id="jump-contact" hidden>EVENT</button>
           </section>
-          <button id="draw-mode" aria-pressed="false">DRAW PATH</button>
+          <div id="camera-modes" class="views" role="group" aria-label="Camera mode">
+            <button data-view="exterior" aria-pressed="true">Chase</button>
+            <button data-view="orbit" aria-pressed="false">Orbit</button>
+            <button data-view="sensor" aria-pressed="false">Sensor</button>
+          </div>
+          <button id="draw-mode" aria-pressed="false" hidden>PATH</button>
         </div>
-        <footer class="hud">
+        <footer class="hud" hidden>
           <span class="hardware">HW: <b>XIAO + GROVE VISION AI V2</b></span>
           <span>CAM: <b>OV5647 (160° FOV)</b></span>
           <span>LATENCY: <b id="timing">33ms (30 FPS)</b> <em id="timing-kind">SIM</em></span>
