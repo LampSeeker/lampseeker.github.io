@@ -7,7 +7,7 @@
     <meta name="description" content="3D guidance telemetry viewer and WebAssembly tracking bench.">
     <title>FLIGHT LAB</title>
     <link rel="icon" href="data:,">
-    <script type="module" crossorigin src="./assets/replay-DFM69JFE.js"></script>
+    <script type="module" crossorigin src="./assets/replay-DfC7dagh.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/replay-C18rRIwp.css">
   </head>
   <body>
@@ -104,12 +104,17 @@
           <div id="guidance-law-group" class="seg-group" role="group" aria-label="유도 알고리즘">
             <button type="button" data-law="pp" aria-pressed="false" title="Pure Pursuit: 표적 현재 위치만 곧장 추격">순수추격</button>
             <button type="button" data-law="png" aria-pressed="false" title="Proportional Navigation Guidance: 시선 각속도에 비례해 선행 요격">PNG</button>
-            <button type="button" data-law="apn" aria-pressed="true" title="Augmented PNG: PNG에 표적 가속도 예측 항을 추가">APN</button>
+            <button type="button" data-law="apn" aria-pressed="false" title="Augmented PNG: PNG에 표적 가속도 예측 항을 추가">APN</button>
+            <button type="button" data-law="ogl_singer_fov" aria-pressed="true" title="OGL-FOV: 지연 보상 OGL + Singer 스위치백 감쇠 + KKT FOV 장벽">OGL-FOV</button>
           </div>
-          <div class="param-desc">순수추격(PP)=직접 추격 · PNG=비례항법 · APN=가속도 보강 비례항법</div>
+          <div class="param-desc">PP=직접 추격 · PNG=비례항법 · APN=가속도 보강 · OGL-FOV=지연보상+Singer+화각장벽</div>
           <label class="parameter"><span>항법 상수 (N)</span><output id="nav-n-value">4.2</output>
             <input id="nav-n" type="range" min="2.0" max="6.0" step="0.1" value="4.2">
             <span class="param-desc">유도 민감도 (Navigation Constant · 높을수록 급선회)</span>
+          </label>
+          <label class="parameter"><span>표적 기동 시정수 (τ_m)</span><output id="singer-tau-value">0.32 s</output>
+            <input id="singer-tau" type="range" min="0.10" max="1.50" step="0.02" value="0.32">
+            <span class="param-desc">Singer 스위치백 감쇠 주기 · 작을수록 먼 거리 페인트 무시</span>
           </label>
           <label class="parameter"><span>카메라 화각 (FOV)</span><output id="fov-deg-value">160°</output>
             <input id="fov-deg" type="range" min="60" max="160" step="1" value="160">
