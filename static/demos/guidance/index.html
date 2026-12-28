@@ -7,7 +7,7 @@
     <meta name="description" content="3D guidance telemetry viewer and WebAssembly tracking bench.">
     <title>FLIGHT LAB</title>
     <link rel="icon" href="data:,">
-    <script type="module" crossorigin src="./assets/replay-BqgK6yUZ.js"></script>
+    <script type="module" crossorigin src="./assets/replay-Ed5vF9Cj.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/replay-CJ0Yx3V-.css">
   </head>
   <body>
@@ -92,69 +92,69 @@
       </div>
 
       <template id="panel-template">
-        <aside id="control-panel" class="panel-box" aria-label="Simulation and benchmark panel">
+        <aside id="control-panel" class="panel-box" aria-label="시뮬레이션 및 벤치마크 패널">
           <div class="panel-head">
-            <span>PARAMETERS</span>
-            <button id="panel-close" type="button" aria-label="Close panel">&times;</button>
+            <span>파라미터 설정</span>
+            <button id="panel-close" type="button" aria-label="패널 닫기">&times;</button>
           </div>
           <div class="row-actions">
-            <button id="relaunch-sim" type="button">RE-LAUNCH (R)</button>
-            <button id="reset-timing" type="button">RESET</button>
+            <button id="relaunch-sim" type="button">재발사 (R)</button>
+            <button id="reset-timing" type="button">기본값</button>
           </div>
-          <div id="guidance-law-group" class="seg-group" role="group" aria-label="Guidance algorithm">
-            <button type="button" data-law="pp" aria-pressed="false">PP</button>
-            <button type="button" data-law="png" aria-pressed="false">PNG</button>
-            <button type="button" data-law="apn" aria-pressed="true">APN</button>
+          <div id="guidance-law-group" class="seg-group" role="group" aria-label="유도 알고리즘">
+            <button type="button" data-law="pp" aria-pressed="false" title="순수 추격 (Pure Pursuit)">순수추격</button>
+            <button type="button" data-law="png" aria-pressed="false" title="비례항법 (PNG)">PNG</button>
+            <button type="button" data-law="apn" aria-pressed="true" title="보강 비례항법 (APN)">APN</button>
           </div>
-          <label class="parameter"><span>NAV N</span><output id="nav-n-value">4.2</output>
+          <label class="parameter" title="유도 반응 민감도 (Navigation Constant)"><span>항법 상수 (N)</span><output id="nav-n-value">4.2</output>
             <input id="nav-n" type="range" min="2.0" max="6.0" step="0.1" value="4.2">
           </label>
-          <label class="parameter"><span>CAMERA FOV</span><output id="fov-deg-value">160°</output>
+          <label class="parameter" title="요격기 카메라 화각 (OV5647 기본 160°)"><span>카메라 화각 (FOV)</span><output id="fov-deg-value">160°</output>
             <input id="fov-deg" type="range" min="60" max="160" step="1" value="160">
           </label>
-          <label class="parameter"><span>MAX RANGE</span><output id="vision-range-value">35 m</output>
+          <label class="parameter" title="온보드 비전 탐지 가능 최대 거리"><span>탐지 최대 거리</span><output id="vision-range-value">35 m</output>
             <input id="vision-range" type="range" min="15" max="60" step="1" value="35">
           </label>
-          <label class="parameter"><span>LATENCY</span><output id="latency-value">33 ms</output>
+          <label class="parameter" title="비전 AI 추론·전송 지연 시간"><span>추론 지연 (Latency)</span><output id="latency-value">33 ms</output>
             <input id="latency" type="range" min="0" max="120" step="1" value="33">
           </label>
-          <label class="parameter"><span>EVASION G</span><output id="evasion-g-value">3.2 G</output>
+          <label class="parameter" title="표적 드론 회피 기동 강도"><span>표적 회피 강도</span><output id="evasion-g-value">3.2 G</output>
             <input id="evasion-g" type="range" min="1.0" max="4.0" step="0.1" value="3.2">
           </label>
-          <label class="parameter"><span>TARGET SPD</span><output id="target-speed-value">35 m/s</output>
+          <label class="parameter" title="표적 드론 순항 속도"><span>표적 속도</span><output id="target-speed-value">35 m/s</output>
             <input id="target-speed" type="range" min="20" max="50" step="1" value="35">
           </label>
-          <label class="parameter"><span>SAMPLE FPS</span><output id="fps-value">30 FPS</output>
+          <label class="parameter" title="초당 비전 탐지 프레임 수"><span>탐지 주기 (FPS)</span><output id="fps-value">30 FPS</output>
             <input id="fps" type="range" min="1" max="120" step="1" value="30">
           </label>
-          <div id="radar-overlays" class="seg-group" role="group" aria-label="Overlays">
-            <button id="paths" type="button" aria-pressed="true">TRAIL</button>
-            <button id="vector" type="button" aria-pressed="true">LOS</button>
-            <button id="cone" type="button" aria-pressed="true">FOV</button>
+          <div id="radar-overlays" class="seg-group" role="group" aria-label="화면 표시">
+            <button id="paths" type="button" aria-pressed="true">궤적</button>
+            <button id="vector" type="button" aria-pressed="true">시선선</button>
+            <button id="cone" type="button" aria-pressed="true">화각콘</button>
           </div>
 
           <details class="bench-section">
-            <summary>C++ WASM BENCH</summary>
+            <summary>C++ WASM 추적 벤치</summary>
             <div class="bench-body">
-              <div class="panel-subhead"><span id="tracking">TRACKING</span><button id="reset-params" type="button">RESET</button></div>
-              <label class="parameter"><span>CONF FLOOR</span><output id="confidence-value">0.35</output>
+              <div class="panel-subhead"><span id="tracking">TRACKING</span><button id="reset-params" type="button">기본값</button></div>
+              <label class="parameter" title="이 값 미만의 탐지 박스는 무시합니다"><span>탐지 신뢰도 하한</span><output id="confidence-value">0.35</output>
                 <input id="confidence" type="range" min="0.35" max="0.95" step="0.01" value="0.35">
               </label>
-              <label class="parameter"><span>OBS WEIGHT</span><output id="weight-value">1.0x</output>
+              <label class="parameter" title="InEKF 갱신 시 비전 관측 가중치"><span>관측 가중치</span><output id="weight-value">1.0x</output>
                 <input id="weight" type="range" min="0.2" max="4" step="0.1" value="1">
               </label>
-              <label class="parameter"><span>OCCLUSION</span><output id="occlusion-value">2.30 s</output>
+              <label class="parameter" title="차폐(시야 가림) 지속 시간"><span>차폐 시간</span><output id="occlusion-value">2.30 s</output>
                 <input id="occlusion" type="range" min="0" max="5" step="0.05" value="2.30">
               </label>
               <dl class="metrics">
-                <div><dt>POS ERR</dt><dd id="error-value">—</dd></div>
-                <div><dt>MEAN ERR</dt><dd id="mean-error">—</dd></div>
-                <div><dt>COVERAGE</dt><dd id="coverage">—</dd></div>
-                <div><dt>CRC/LEN</dt><dd id="errors">—</dd></div>
+                <div><dt>위치 오차</dt><dd id="error-value">—</dd></div>
+                <div><dt>평균 오차</dt><dd id="mean-error">—</dd></div>
+                <div><dt>추적률</dt><dd id="coverage">—</dd></div>
+                <div><dt>CRC/길이</dt><dd id="errors">—</dd></div>
               </dl>
-              <canvas id="estimate-plot" role="img" aria-label="X/Z track"></canvas>
-              <canvas id="chart" role="img" aria-label="Position error over time"></canvas>
-              <button id="open" type="button">LOAD JSON</button>
+              <canvas id="estimate-plot" role="img" aria-label="X/Z 궤적"></canvas>
+              <canvas id="chart" role="img" aria-label="시간별 위치 오차"></canvas>
+              <button id="open" type="button">JSON 불러오기</button>
               <input id="file" type="file" accept=".json,application/json" hidden>
             </div>
           </details>
